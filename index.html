@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<title>حصار الزومبي 3D - Zombie Siege</title>
+<title>حصار الزومبي 3D - Zombie Siege</title><meta name="description" content="حصار الزومبي 3D — لعبة حصار زومبي ثلاثية الأبعاد في المتصفح">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:#0d1117;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff}
@@ -45,7 +45,7 @@ body.touch #stick,body.touch #dash{display:block}
 #dn{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .dif{display:flex;gap:8px}.dif button{background:#1f2937;color:#fff;border:2px solid #6b7280;border-radius:20px;padding:8px 16px;font-family:inherit;font-size:16px}.dif button.on{border-color:#f97316;background:#f9731655}
 </style>
-</head>
+<link rel="manifest" href="./manifest.json"></head>
 <body>
 <div id="hud"><div><div id="hp"><i></i></div><div id="hpt"></div></div><div class="r"><div id="lv"></div><div id="sc"></div></div></div>
 <div id="vig"></div><div id="msg"></div><button id="grn">💣</button><button id="pzb">⏸</button>
@@ -241,6 +241,26 @@ $("go").onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioConte
 window.G={zi:()=>zs.map(z=>[z.t,z.x|0,z.z|0,+new THREE.Box3().setFromObject(z.g).getSize(new THREE.Vector3()).y.toFixed(1),z.g.scale.x]),w:k=>{P.w=k;P.wT=25},setCoins:n=>{coins=n},fullRage:()=>{rageCh=100},turret:()=>placeTurret(),rageNow:()=>doRage(),diff:n=>{diff=n},get P(){return P},spawn:t=>spawnZ(t),get d(){return{sp:spits.length,gr:grens.length,combo,gcd:P&&P.gCd,zs:zs.filter(z=>!z.dead).map(z=>z.t),hp:P&&P.hp}},step(n,d=.05){for(let i=0;i<n;i++)update(d)},get s(){return{state,level,score,kills,hp:P&&P.hp,z:zs.filter(z=>!z.dead).length,q:queue.length,tracers:tracers.length}},start:()=>$("go").click(),pick:()=>{const b=document.querySelector(".card");b&&b.click()},god(){P.hp=P.max=9999;P.dmg=60},jump(n){zs.forEach(z=>scene.remove(z.g));zs=[];level=n-1;nextLevel()},stand(x,z){P.x=x;P.z=z},joy(x,y){joy.x=x;joy.y=y},get barrels(){return barrels.length}};
 done.then(()=>{buildWorld();$("go").disabled=false;$("go").textContent="ابدأ المعركة";requestAnimationFrame(frame)}).catch(f=>{$("go").textContent="فشل تحميل: "+f});
 </script>
+<!-- muse-fix: localStorage export/import -->
+<div style="margin:12px;text-align:center">
+ <button onclick="museExportLS()">تصدير البيانات</button>
+ <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+</div>
+<script>
+function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+</script>
+<!-- muse-fix: زر تثبيت التطبيق (beforeinstallprompt + تعليمات يدوية عربية) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
 </body>
 </html>
 
