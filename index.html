@@ -45,7 +45,9 @@ body.touch #stick,body.touch #dash{display:block}
 #dn{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .dif{display:flex;gap:8px}.dif button{background:#1f2937;color:#fff;border:2px solid #6b7280;border-radius:20px;padding:8px 16px;font-family:inherit;font-size:16px}.dif button.on{border-color:#f97316;background:#f9731655}
 </style>
-<link rel="manifest" href="./manifest.json"></head>
+<link rel="manifest" href="./manifest.json"><style>/* simfix-2026-12-06 tap targets: min touch size 40x40px (simulation #5) */
+button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:40px;min-width:40px}
+</style></head>
 <body>
 <div id="hud"><div><div id="hp"><i></i></div><div id="hpt"></div></div><div class="r"><div id="lv"></div><div id="sc"></div></div></div>
 <div id="vig"></div><div id="msg"></div><button id="grn">💣</button><button id="pzb">⏸</button>
