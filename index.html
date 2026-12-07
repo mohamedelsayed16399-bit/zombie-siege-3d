@@ -64,8 +64,9 @@ import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import * as SU from "three/addons/utils/SkeletonUtils.js";
 const $=id=>document.getElementById(id);const AR=n=>Math.round(n).toLocaleString("ar-EG",{useGrouping:false});const R=(a,b)=>a+Math.random()*(b-a);
 const ARENA=34;
-let frenzy=0,AC=null,best=+(localStorage.zsBest||0),paused=false,spits=[],grens=[],combo=0,combT=0,vigT=0;
-let coins=0,wallet=+(localStorage.zsCoins||0),meta={hp:0,dmg:0,spd:0,gr:0},turrets=[],rage=0,rageCh=0,dmgs=[],bossRef=null,diff=1,hitStop=0,decals=[],camX=0,camZ=0;try{Object.assign(meta,JSON.parse(localStorage.zsMeta||'{}'))}catch(e){}
+const __lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let frenzy=0,AC=null,best=+(__lsGet('zsBest')||0),paused=false,spits=[],grens=[],combo=0,combT=0,vigT=0;
+let coins=0,wallet=+(__lsGet('zsCoins')||0),meta={hp:0,dmg:0,spd:0,gr:0},turrets=[],rage=0,rageCh=0,dmgs=[],bossRef=null,diff=1,hitStop=0,decals=[],camX=0,camZ=0;try{Object.assign(meta,JSON.parse(localStorage.zsMeta||'{}'))}catch(e){}
 const WP={pistol:{n:'مسدس',m:0,s:.12,d:1,r:1,p:0,rng:18},smg:{n:'رشاش',m:0,s:.1,d:.55,r:2.2,p:0,rng:18,c:0xffd27a},shot:{n:'شوتجن',m:4,s:.2,d:.8,r:.5,p:0,rng:11,c:0xff7043},laser:{n:'ليزر',m:0,s:0,d:1.3,r:.9,p:99,rng:26,c:0x66ccff},rocket:{n:'صاروخ',m:0,s:0,d:1,r:.3,p:0,rng:18,c:0xff3b3b}};const pickW=()=>['smg','shot','laser','rocket'][Math.random()*4|0];
 const DF=[{hp:.75,sp:.9,dm:.7,q:.8},{hp:1,sp:1,dm:1,q:1},{hp:1.45,sp:1.12,dm:1.4,q:1.35}];
 function snd(f,d,type="square",v=.05,slide=0){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
@@ -249,8 +250,9 @@ done.then(()=>{buildWorld();$("go").disabled=false;$("go").textContent="ابدأ
  <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
-function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museToast(msg){var t=document.getElementById('muse-toast');if(!t){t=document.createElement('div');t.id='muse-toast';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:9999;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4)';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display='none';},3000);}
+function museExportLS(){var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=null)d[k]=localStorage.getItem(k);}}catch(e){}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad shape');var keys=Object.keys(d);if(!keys.length)throw new Error('empty');keys.forEach(function(k){if(typeof d[k]!=='string')throw new Error('bad value');});keys.forEach(function(k){try{localStorage.setItem(k,d[k]);}catch(e){}});location.reload();}catch(e){museToast('ملف غير صالح');inp.value='';}};r.onerror=function(){museToast('ملف غير صالح');inp.value='';};r.readAsText(f);}
 </script>
 <!-- muse-fix: زر تثبيت التطبيق (beforeinstallprompt + تعليمات يدوية عربية) -->
 <button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
