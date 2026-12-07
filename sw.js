@@ -1,19 +1,21 @@
 // Service Worker — حزمة PWA محلية (مسودة، لم تُنشر ولم تُختبر في متصفح)
 // المشروع: zombie-siege-3d | الكاش مُصدَّر: zombie-siege-3d-pwa-v2-e4c5bf5c
 // الدمج: انسخ ملفات الحزمة إلى جذر المستودع بجوار index.html ثم سجّل sw.js (انظر install.js)
-const CACHE = 'zombie-siege-3d-pwa-v5-e4c5bf5c';
+const CACHE = 'zombie-siege-3d-pwa-v6-e4c5bf5c';
+const PREFIX = 'zombie-siege-3d-';
+function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'zombie-siege-3d-cdn-v1';
 const KEEP = [CACHE, CDN_CACHE];
 const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/', 'https://cdn.jsdelivr.net/gh/Papyszoo/CC0-Public-Domain-Models@main/'];
 function isCDN(url) { return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; }); }
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./install.js"];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => KEEP.indexOf(k) === -1).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
