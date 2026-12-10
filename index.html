@@ -14,6 +14,11 @@ canvas{display:block;position:fixed;inset:0}
 #hud>.r{flex:0 0 auto;max-width:52%}
 #hpt{font-size:12px;margin-top:4px;line-height:1.4;background:#000000a6;padding:2px 7px;border-radius:8px;display:inline-block;max-width:100%}
 .r{text-align:left;font-size:15px;font-weight:800;white-space:nowrap;background:#000000a6;padding:2px 7px;border-radius:8px}
+#hud .g{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;vertical-align:middle}
+#hud .g[hidden]{display:none}
+#hud .ic{width:13px;height:13px;flex:0 0 auto;fill:currentColor}
+#hud .sl{opacity:.55;margin:0 2px}
+#hud b{font-weight:inherit}
 #hp{width:44vw;max-width:230px;height:16px;border:2px solid #fff8;border-radius:9px;overflow:hidden;background:#0008}
 #hp i{display:block;height:100%;background:linear-gradient(90deg,#b91c1c,#f97316);width:100%;transition:width .15s}
 #msg{position:fixed;top:26%;left:0;right:0;text-align:center;font-size:36px;font-weight:900;text-shadow:0 0 18px #b91c1c,0 2px 6px #000;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -51,7 +56,7 @@ body.touch #stick,body.touch #dash{display:block}
 button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}
 </style></head>
 <body>
-<div id="hud"><div><div id="hp"><i></i></div><div id="hpt"></div></div><div class="r"><div id="lv"></div><div id="sc"></div></div></div>
+<div id="hud"><div><div id="hp"><i></i></div><div id="hpt"><span class="g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-10a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.1-8 10-8 10z"/></svg><b id="hpv">١٠٠</b><span class="sl">/</span><b id="hpm">١٠٠</b></span><span class="sl">·</span><span class="g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3.6a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8z"/></svg><b id="cnv">٠</b></span><span class="sl" id="wps">·</span><span class="g" id="wpg" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c2.2 2.7 3.4 5.7 3.4 8.7V21H8.6v-9.9c0-3 1.2-6 3.4-8.7z"/></svg><b id="wpn"></b><b id="wpa"></b></span></div></div><div class="r"><div id="lv">الموجة <b id="lvn">١</b></div><div id="sc"><b id="scv">٠</b><span class="sl">·</span><span class="g"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.4A9.6 9.6 0 0 0 2.4 12c0 3.3 1.7 5.8 4.2 7.2V22h10.8v-2.8c2.5-1.4 4.2-3.9 4.2-7.2A9.6 9.6 0 0 0 12 2.4zM8.4 12a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4zm7.2 0a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/></svg><b id="zkv">٩</b></span><span class="g" id="cmg" hidden><span class="sl">·</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2c.3 3.1 3.9 4.7 3.9 8.7A5.3 5.3 0 0 1 12 16.2a5.3 5.3 0 0 1-5.3-5.6c0-2.3 1.4-4.1 2.7-5.2.1 1.7.9 2.7 2 3.3C10.9 6.5 11.7 4 13.4 2z"/></svg><b id="cmv"></b></span></div></div></div>
 <div id="vig"></div><div id="msg"></div><button id="grn">💣</button><button id="pzb">⏸</button>
 <div id="stick"><div id="knob"></div></div>
 <button id="dash">اندفاع</button><button id="trt">🔫<small id="trc"></small></button><button id="rgb">⚡</button><div id="rg"></div><div id="bossw"><i></i></div><canvas id="mm" width="96" height="96"></canvas><div id="dn"></div>
@@ -201,7 +206,7 @@ function update(dt){
   for(const t of tracers){t.l-=dt;t.m.material.opacity=Math.max(0,t.l/.07)}tracers=tracers.filter(t=>{if(t.l<=0){scene.remove(t.m);return false}return true});
   for(const f of fx){f.l-=dt;if(f.k=="p"){f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);f.m.scale.setScalar(Math.max(.01,f.l*1.6))}else if(f.k=='r'){f.m.scale.setScalar(1+(.9-f.l)*11);f.m.material.opacity=.3+(.9-f.l)*.5;if(f.l<=0&&state=='play'&&Math.hypot(P.x-f.x,P.z-f.z)<10&&P.inv<=0)hurt(22)}else if(f.k=='g'){f.m.scale.setScalar(16*(1+(.35-f.l)*2));f.m.material.opacity=f.l*2.5}else if(f.k=="e"){f.m.scale.setScalar(1+(.5-f.l)*10);f.m.material.opacity=f.l*1.7}}
   fx=fx.filter(f=>{if(f.l<=0){scene.remove(f.m);if(f.m.dispose)f.m.dispose&&f.m.dispose();return false}return true});
-  if(P){hud2(dt);$("hp").firstChild.style.width=P.hp/P.max*100+"%";$("hpt").textContent="❤️ "+AR(P.hp)+" / "+AR(P.max)+" · 🪙 "+AR(coins)+(P.w!="pistol"?" · 🔫 "+WP[P.w].n+" "+AR(P.wT):"");$("lv").textContent="الموجة "+AR(level);$("sc").textContent=AR(score)+" · 🧟 "+AR(zs.filter(z=>!z.dead).length+queue.length)+(combo>=3?" · 🔥×"+AR(mult()):"");const gb=$("grn");gb.disabled=P.gCd>0;gb.textContent=P.gCd>0?Math.ceil(P.gCd):"💣";vigT=Math.max(0,vigT-dt*1.5);$("vig").style.opacity=Math.max(vigT,P.hp/P.max<.3&&!P.dead?.55:0)}
+  if(P){hud2(dt);$("hp").firstChild.style.width=P.hp/P.max*100+"%";$("hpv").textContent=AR(P.hp);$("hpm").textContent=AR(P.max);$("cnv").textContent=AR(coins);const _wp=P.w!="pistol";$("wpg").hidden=!_wp;$("wps").hidden=!_wp;if(_wp){$("wpn").textContent=WP[P.w].n;$("wpa").textContent=AR(P.wT)}$("lvn").textContent=AR(level);$("scv").textContent=AR(score);$("zkv").textContent=AR(zs.filter(z=>!z.dead).length+queue.length);const _cm=combo>=3;$("cmg").hidden=!_cm;if(_cm)$("cmv").textContent=AR(mult());const gb=$("grn");gb.disabled=P.gCd>0;gb.textContent=P.gCd>0?Math.ceil(P.gCd):"💣";vigT=Math.max(0,vigT-dt*1.5);$("vig").style.opacity=Math.max(vigT,P.hp/P.max<.3&&!P.dead?.55:0)}
 }
 let last=performance.now(),qN=0,qS=0,qDone=false;
 function frame(t){const rdt=(t-last)/1000;let dt=paused?0:Math.min(.05,rdt);if(hitStop>0){hitStop-=rdt;dt*=.15}last=t;if(!qDone&&state=='play'){qN++;qS+=rdt;if(qN==60){qDone=true;if(qS/60>.034){sun.castShadow=false;renderer.shadowMap.enabled=false;renderer.setPixelRatio(1);resize();scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}update(dt);shake=Math.max(0,shake-dt*2);
