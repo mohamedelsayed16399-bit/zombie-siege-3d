@@ -91,7 +91,7 @@ function glow(col,sz){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gl
 // ground texture
 const gc=document.createElement("canvas");gc.width=gc.height=512;{const x=gc.getContext("2d");x.fillStyle="#3a3d42";x.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=40+Math.random()*40|0;x.fillStyle=`rgb(${v},${v+2},${v+6})`;x.fillRect(Math.random()*512,Math.random()*512,2,2)}
  x.strokeStyle="#22252a";x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();let px=Math.random()*512,py=Math.random()*512;x.moveTo(px,py);for(let j=0;j<6;j++){px+=R(-40,40);py+=R(-40,40);x.lineTo(px,py)}x.stroke()}
- x.strokeStyle="#c9a227";x.setLineDash([30,22]);x.lineWidth=5;x.beginPath();x.moveTo(0,256);x.lineTo(512,256);x.stroke()}
+ }
 const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(10,10);gt.colorSpace=THREE.SRGBColorSpace;gt.anisotropy=4;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+20,ARENA*2+20),new THREE.MeshStandardMaterial({map:gt,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // load
