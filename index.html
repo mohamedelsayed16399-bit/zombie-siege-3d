@@ -26,6 +26,9 @@ canvas{display:block;position:fixed;inset:0}
 .ov>*{flex-shrink:0}
 .ov>:first-child{margin-top:auto}
 .ov>:last-child{margin-bottom:auto}
+#start.ov{background:radial-gradient(#2a0d0df5,#0d1117ff)}
+#wal{font-size:24px;font-weight:700;color:#fde68a;margin:0;letter-spacing:.3px}
+body:has(#start.on)>:not(.ov){visibility:hidden}
 .ov.on{display:flex}
 .ov h1{font-size:44px;margin:0;color:#ef4444;text-shadow:0 0 24px #7f1d1d}
 .ov p{margin:0;color:#d1d5db;max-width:420px;line-height:1.8}
@@ -226,7 +229,7 @@ function pz(){if(state!="play"&&!paused)return;paused=!paused;$("pauseov").class
 $("trt").addEventListener("pointerdown",placeTurret);$("rgb").addEventListener("pointerdown",doRage);
 const PK=[["hp","❤️","صحة أقصى +١٠٪",150],["dmg","🔫","ضرر +٨٪",150],["spd","👟","سرعة +٤٪",120],["gr","💣","تبريد القنبلة -٦٪",120]];
 function shopR(){$("shw").textContent="رصيدك: 🪙 "+AR(wallet);const c=$("shc");c.innerHTML="";PK.forEach(p=>{const lv=meta[p[0]],cost=p[3]*(lv+1),b=document.createElement("button");b.className="card";b.innerHTML="<b>"+p[1]+"</b>"+p[2]+"<br>مستوى "+AR(lv)+"/٨<br>"+(lv>=8?"أقصى":"🪙 "+AR(cost));b.onclick=()=>{if(lv<8&&wallet>=cost){wallet-=cost;meta[p[0]]++;try{localStorage.zsCoins=wallet;localStorage.zsMeta=JSON.stringify(meta)}catch(e){}shopR();wal()}};c.appendChild(b)})}
-function wal(){$("wal").textContent="🪙 "+AR(wallet)}wal();$("shopb").onclick=$("shopb2").onclick=()=>{shopR();$("shop").classList.add("on")};$("shx").onclick=()=>{$("shop").classList.remove("on");wal()};
+function wal(){$("wal").textContent="عملة "+AR(wallet)+" 🪙"}wal();$("shopb").onclick=$("shopb2").onclick=()=>{shopR();$("shop").classList.add("on")};$("shx").onclick=()=>{$("shop").classList.remove("on");wal()};
 document.querySelectorAll("#dif button").forEach(b=>b.onclick=()=>{diff=+b.dataset.d;document.querySelectorAll("#dif button").forEach(x=>x.classList.toggle("on",x==b))});
 
 /* ---- achievements ---- */
