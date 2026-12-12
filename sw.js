@@ -1,7 +1,7 @@
 // Service Worker — حزمة PWA محلية (مسودة، لم تُنشر ولم تُختبر في متصفح)
 // المشروع: zombie-siege-3d | الكاش مُصدَّر: zombie-siege-3d-pwa-v2-e4c5bf5c
 // الدمج: انسخ ملفات الحزمة إلى جذر المستودع بجوار index.html ثم سجّل sw.js (انظر install.js)
-const CACHE = 'zombie-siege-pwa-v2-embedded';
+const CACHE = 'zombie-siege-pwa-v3-embedded';
 const PREFIX = 'zombie-siege-3d-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'zombie-siege-3d-cdn-v2';
@@ -46,3 +46,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => hit))
   );
 });
+
+
+/* update: activate the new SW immediately so fixes reach installed clients */
+self.addEventListener("install", function () { self.skipWaiting(); });
