@@ -1,14 +1,14 @@
 // Service Worker — حزمة PWA محلية (مسودة، لم تُنشر ولم تُختبر في متصفح)
 // المشروع: zombie-siege-3d | الكاش مُصدَّر: zombie-siege-3d-pwa-v2-e4c5bf5c
 // الدمج: انسخ ملفات الحزمة إلى جذر المستودع بجوار index.html ثم سجّل sw.js (انظر install.js)
-const CACHE = 'zombie-siege-pwa-v3-embedded';
-const PREFIX = 'zombie-siege-3d-';
+const CACHE = 'zombie-siege-pwa-v4-procedural';
+const PREFIX = 'zombie-siege-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'zombie-siege-3d-cdn-v2';
 const KEEP = [CACHE, CDN_CACHE];
-const CDN_PREFIXES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/', 'https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/main/'];
+const CDN_PREFIXES = []; // no external assets: three.js + all art are local/procedural
 function isCDN(url) { return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; }); }
-const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./install.js", "./models/index.js"];
+const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./install.js", "./three.min.js"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map(u=>c.add(u).catch(()=>null)))));
 });
