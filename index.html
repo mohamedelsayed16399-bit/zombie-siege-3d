@@ -130,7 +130,7 @@ setTimeout(shiftFixed,600);setTimeout(shiftFixed,1800);
 <button class="heroBtn" data-hero="shaun">🧥 شون</button>
 <button class="heroBtn" data-hero="sam">🔫 سام</button></div>
 <style>.heroBtn{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}</style>
-<p style="font-size:11px;opacity:.65;margin:2px 0">شخصيات Quaternius الحقيقية ثلاثية الأبعاد (CC0)</p>
+<p style="font-size:11px;opacity:.65;margin:2px 0">شخصيات وبيئة Quaternius + KayKit + Kenney الحقيقية (CC0)</p>
 <div class="dif" id="dif"><button data-d="0">سهل</button><button data-d="1" class="on">عادي</button><button data-d="2">كابوس</button></div><p id="wal"></p><button class="btn" id="shopb" style="padding:10px 30px;font-size:18px;background:#1f2937;box-shadow:none;border:2px solid #f97316">🛒 المتجر</button><p id="bst"></p><div id="bar"><i></i></div><button class="btn" id="go" disabled>جاري التحميل...</button></div>
 <div class="ov" id="shop" style="z-index:7"><h1 style="font-size:30px;color:#f97316">🛒 المتجر</h1><p id="shw"></p><div class="cards" id="shc"></div><button class="btn" id="shx">رجوع</button></div><div class="ov" id="pauseov"><h1>⏸ إيقاف مؤقت</h1><button class="btn" id="resume">كمّل</button></div>
 <div class="ov" id="up"><h1 style="font-size:32px;color:#f97316">اختار تطوير</h1><div class="cards" id="cards"></div></div>
@@ -515,6 +515,10 @@ const done=charsLoaded;
 // state
 let P,zs=[],obst=[],barrels=[],pickups=[],fx=[],tracers=[],queue=[],level,score,kills,state="menu",spT,inWave,shake=0,msgT=0,pl;
 const keys={};let joy={x:0,y:0},dashReq=false;
+const ENV_T={};window.__envCount=0;
+function envPut(parent,tpl,x,z,h,ry,y,tint){if(!tpl)return null;
+ const e=GLBChar.spawn(tpl,tint?{height:h,tint:tint}:{height:h});
+ e.g.position.set(x,y||0,z);e.g.rotation.y=ry||0;parent.add(e.g);window.__envCount++;return e.g}
 function addObst(x,z,r){obst.push({x,z,r})}
 function buildWorld(){
   // perimeter jersey barriers (same footprint as before)
@@ -534,48 +538,24 @@ function buildWorld(){
     const b=inst("exploding_barrel",1.3,"h");b.position.set(x,0,z);b.rotation.y=R(0,6.28);
     scene.add(b);barrels.push({m:b,x,z,hp:30,r:.7})}
   [[-12,-12,.8],[12,-12,2.2],[-12,12,-.6],[12,12,3.6]].forEach(([x,z,r])=>addStatic("street_light",x,z,r));
-  // non-colliding dressing: sandbag nests, cones, rubble, slabs, puddles
-  const sandbags=()=>propGroup(g=>{for(let row=0;row<3;row++)for(let i=0;i<4-row;i++){
-    const b=ellL(g,-1.05+i*.58+row*.27,.17+row*.28,R(-.05,.05),.35,.17,.25,
-     [0x9a8a68,0x8d7d5c,0xa69572][Math.random()*3|0],0);b.rotation.y=R(-.2,.2);}});
-  [[-7,-14,.4],[9,-6,1.2],[-15,7,2.4],[14,13,-.8],[2,17,.1],[-4,-19,1.7]].forEach(([x,z,r])=>
-    addStaticGroup(sandbags(),x,z,r));
-  const cone=()=>propGroup(g=>{box(g,0,.03,0,.42,.06,.42,0xc2511f,0);
-    part(g,'cone',0,.34,0,.2,.62,.2,0xe85d1e,0);
-    cyl(g,0,.36,0,.145,.13,0xf0ead8,0);});
-  for(let i=0;i<14;i++){const a=R(0,6.28),d=R(8,30);
-    addStaticGroup(cone(),Math.cos(a)*d,Math.sin(a)*d,R(0,6.28));}
-  for(let i=0;i<80;i++){const a=R(0,6.28),d=R(3.5,32.5);
-    const g=propGroup(gr=>{const m=part(gr,'rock',0,.1,0,R(.1,.34),R(.07,.2),R(.1,.34),
-      [0x82868e,0x73767e,0x8d8a80,0x66625c][Math.random()*4|0],12);
-     m.rotation.set(R(0,3),R(0,3),R(0,3));});
-    addStaticGroup(g,Math.cos(a)*d,Math.sin(a)*d,R(0,6.28));}
-  for(let i=0;i<9;i++){const a=R(0,6.28),d=R(9,29);
-    const g=propGroup(gr=>{const m=box(gr,0,.09,0,R(1.2,2.2),.18,R(.9,1.6),0x8b9099,12);
-     m.rotation.set(R(-.09,.09),0,R(-.09,.09));
-     ellL(gr,R(-.5,.5),.2,R(-.3,.3),.3,.08,.24,0x6e7278,12);});
-    addStaticGroup(g,Math.cos(a)*d,Math.sin(a)*d,R(0,6.28));}
-  // ruined skyline ring outside the arena (merged, fog-faded)
-  const winC=document.createElement('canvas');winC.width=128;winC.height=256;
-  {const x=winC.getContext('2d');x.fillStyle='#232733';x.fillRect(0,0,128,256);
-   for(let r2=0;r2<14;r2++)for(let c2=0;c2<6;c2++){
-    const lit=Math.random()<.16;
-    x.fillStyle=lit?'rgba(255,190,100,.9)':(Math.random()<.3?'rgba(8,9,12,.95)':'rgba(52,60,78,.8)');
-    x.fillRect(8+c2*20,10+r2*17,12,10);}}
-  const winT=new THREE.CanvasTexture(winC);winT.colorSpace=THREE.SRGBColorSpace;
-  const bParts=[];
-  for(let i=0;i<34;i++){const a=i/34*6.283+R(-.05,.05),d=R(52,74),w=R(9,17),h=R(11,30),dep=R(8,14);
-   const geo=new THREE.BoxGeometry(w,h,dep);
-   const m=new THREE.Mesh(geo,vcMatBase);
-   m.position.set(Math.cos(a)*d,h/2-1,Math.sin(a)*d);m.rotation.y=-a+R(-.2,.2);
-   m.updateMatrix();m.userData.col=new THREE.Color().setHSL(.62,.18,R(.5,.85));
-   bParts.push(m);
-   if(Math.random()<.6){const top=new THREE.Mesh(new THREE.BoxGeometry(w*R(.3,.6),R(1.5,4),dep*R(.3,.6)),vcMatBase);
-    top.position.copy(m.position);top.position.y=h+R(0,1);top.rotation.y=m.rotation.y;top.updateMatrix();
-    top.userData.col=m.userData.col;bParts.push(top);}}
-  const city=new THREE.Mesh(mergeParts(bParts),
-   new THREE.MeshStandardMaterial({vertexColors:true,map:winT,roughness:.95}));
-  scene.add(city);
+  // non-colliding dressing + skyline: ready-made models (KayKit + Kenney, CC0)
+  // replacing procedural sandbags/cones/rubble/slabs/city boxes.
+  const ENV_NAMES=['cone','rubble','rubble-big','barrier','bld-a','bld-c','bld-e','bld-g','bld-sky'];
+  Promise.all(ENV_NAMES.map(n=>GLBChar.load('assets/env/'+n+'.glb.gz')
+   .then(t=>ENV_T[n]=t).catch(e=>console.warn('env asset',n,e)))).then(()=>{
+   [[-7,-14,.4],[9,-6,1.2],[-15,7,2.4],[14,13,-.8],[2,17,.1],[-4,-19,1.7]].forEach(([x,z,r])=>
+     envPut(scene,ENV_T.barrier,x,z,.95,r));
+   for(let i=0;i<14;i++){const a=R(0,6.28),d=R(8,30);
+     envPut(scene,ENV_T.cone,Math.cos(a)*d,Math.sin(a)*d,.75,R(0,6.28),0,new THREE.Color(2.4,1.25,.55));}
+   for(let i=0;i<18;i++){const a=R(0,6.28),d=R(11,31);
+     envPut(scene,ENV_T.rubble,Math.cos(a)*d,Math.sin(a)*d,.55+R(0,.5),R(0,6.28));}
+   for(let i=0;i<9;i++){const a=R(0,6.28),d=R(9,29);
+     envPut(scene,ENV_T['rubble-big'],Math.cos(a)*d,Math.sin(a)*d,.8+R(0,.5),R(0,6.28));}
+   const blds=['bld-a','bld-c','bld-e','bld-g','bld-sky'];
+   for(let i=0;i<30;i++){const a=i/30*6.283+R(-.05,.05),d=R(52,72),h=R(13,30);
+     envPut(scene,ENV_T[blds[i%5]],Math.cos(a)*d,Math.sin(a)*d,h,-a+R(-.2,.2),-1,
+       new THREE.Color(.5,.55,.75));}
+  });
   flushStatic();
 }
 function pushOut(o,r){for(const c of obst){const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){o.x=c.x+dx/d*m;o.z=c.z+dz/d*m}}for(const b of barrels){if(b.dead)continue;const dx=o.x-b.x,dz=o.z-b.z,d=Math.hypot(dx,dz),m=b.r+r;if(d<m&&d>1e-4){o.x=b.x+dx/d*m;o.z=b.z+dz/d*m}}
